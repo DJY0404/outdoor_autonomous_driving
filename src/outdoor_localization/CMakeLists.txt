@@ -11,6 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(tf2 REQUIRED)
+find_package(geometry_msgs REQUIRED)
 
 add_executable(sensor_monitor src/sensor_monitor.cpp)
 
