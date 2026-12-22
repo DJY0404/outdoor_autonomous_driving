@@ -23,7 +23,7 @@ ROS 2 Lyrical과 Gazebo Jetty에서 측위·경로계획·인지를 C++로 구�
 
 ## 설치
 ```bash
-git clone <이 저장소 주소> ~/outdoor_ws
+git clone (https://github.com/DJY0404/outdoor_autonomous_driving.git) ~/outdoor_ws
 cd ~/outdoor_ws/src
 git clone -b lyrical https://github.com/ros-navigation/navigation2_tutorials.git
 cd ~/outdoor_ws
