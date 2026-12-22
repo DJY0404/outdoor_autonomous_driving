@@ -1,0 +1,10 @@
+build/
+install/
+log/
+.vscode/
+__pycache__/
+frames_*.pdf
+frames_*.gv
+src/navigation2_tutorials/
+docs/study_notes.md
+*Zone.Identifier
