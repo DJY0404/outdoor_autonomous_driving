@@ -44,6 +44,12 @@ ros2 run outdoor_localization sensor_monitor
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
 ```
 
+## 실험 기록
+| 날짜 | 실험 | 핵심 결과 |
+|---|---|---|
+| 2026-12-24 | [휠 오도메트리와 IMU의 yaw 차이](docs/yaw_drift.md) | 회전량에 비례해 한 바퀴에 약 1.25도씩 벌어짐 |
+| 2026-12-29 | [직접 짠 예측 노드 검증](docs/ekf_prediction.md) | 직진 2.3m에서 차이 0.1mm 미만, 회전 시 한 바퀴에 약 1.25도 차이 재확인 |
+
 ## 문제 해결 기록
 [docs/troubleshooting.md](docs/troubleshooting.md)
 
