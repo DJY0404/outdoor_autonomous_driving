@@ -14,6 +14,7 @@ find_package(tf2 REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
 add_executable(sensor_monitor src/sensor_monitor.cpp)
+add_executable(ekf_node src/ekf_node.cpp)
 
 target_link_libraries(sensor_monitor
   rclcpp::rclcpp
@@ -23,9 +24,18 @@ target_link_libraries(sensor_monitor
   tf2::tf2
   )
 
-install(TARGETS sensor_monitor
+target_link_libraries(ekf_node
+  rclcpp::rclcpp
+  ${sensor_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
+  tf2::tf2
+  )
+
+install(TARGETS sensor_monitor ekf_node
   DESTINATION lib/${PROJECT_NAME}
 )
+
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
