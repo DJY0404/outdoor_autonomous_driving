@@ -49,6 +49,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true
 |---|---|---|
 | 2026-12-24 | [휠 오도메트리와 IMU의 yaw 차이](docs/yaw_drift.md) | 회전량에 비례해 한 바퀴에 약 1.25도씩 벌어짐 |
 | 2026-12-29 | [직접 짠 예측 노드 검증](docs/ekf_prediction.md) | 직진 2.3m에서 차이 0.1mm 미만, 회전 시 한 바퀴에 약 1.25도 차이 재확인 |
+| 2027-01-01 | [yaw 예측과 적분 방법 개선](docs/yaw_prediction.md) | `/odom`과의 위치 차이를 최대 1.5cm에서 0.1cm로 줄임 |
 
 ## 문제 해결 기록
 [docs/troubleshooting.md](docs/troubleshooting.md)
