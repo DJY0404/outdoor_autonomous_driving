@@ -29,13 +29,17 @@ private:
  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_odom_;
  rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pub_my_ekf_odom_;
 
- double x_ = 0.0, y_ = 0.0, yaw_ = 0.0;
+ double x_ = 0.0, y_ = 0.0, yaw_ = 0.0, imu_yaw_=0.0;
  bool has_imu_ = false, has_odom_ = false;
  rclcpp::Time last_odom_stamp_;
 
  void imuCallback(const sensor_msgs::msg::Imu & imu_msg){
-    yaw_ = this->getYaw(imu_msg.orientation);
-    has_imu_ = true;
+    imu_yaw_ = getYaw(imu_msg.orientation);
+    if (!has_imu_){
+        yaw_ = imu_yaw_;
+        has_imu_ = true;
+    }
+
 
  }
 
@@ -52,8 +56,13 @@ private:
     if(dt<= 0 || dt > 0.5) return;
     if(!has_imu_) return;
 
-    x_ += odom_msg.twist.twist.linear.x*cos(yaw_)* dt;
-    y_ += odom_msg.twist.twist.linear.x*sin(yaw_)* dt;
+    const double v = odom_msg.twist.twist.linear.x;
+    const double w = odom_msg.twist.twist.angular.z;
+    const double yaw_mid = yaw_ + 0.5 * w * dt;
+    x_ += v* std::cos(yaw_mid) * dt;
+    y_ += v * std::sin(yaw_mid) * dt;
+
+    yaw_ = std::remainder(yaw_ + w * dt, 2.0 * M_PI);
     publishOdom(odom_msg);
 
  }
@@ -64,7 +73,7 @@ double getYaw(const geometry_msgs::msg::Quaternion & q){
     double roll,pitch,yaw;
     m.getRPY(roll,pitch,yaw);
     return yaw;
-}
+ }
 
 void publishOdom(const nav_msgs::msg::Odometry & odom_msg){
     nav_msgs::msg::Odometry out;
@@ -86,13 +95,16 @@ void publishOdom(const nav_msgs::msg::Odometry & odom_msg){
     pub_my_ekf_odom_->publish(out);
     const double odom_yaw = getYaw(odom_msg.pose.pose.orientation);
     const double yaw_diff = std::remainder(odom_yaw - yaw_, 2.0 * M_PI);
+
+    const double imu_diff = std::remainder(yaw_ - imu_yaw_, 2.0*M_PI);
     const auto & p = odom_msg.pose.pose.position;
 
     RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000,
-    "odom(%.3f, %.3f) ekf(%.3f, %.3f) 위치차 %.3fm yaw차 %.2f도",
+    "odom(%.3f, %.3f) ekf(%.3f, %.3f) 위치차 %.3fm odom-ekf %.2f도 ekf-imu %.2f도",
     p.x, p.y, x_, y_,
-    std::hypot(p.x - x_, p.y - y_), yaw_diff * 180.0 / M_PI);
-}
+    std::hypot(p.x - x_, p.y - y_),
+    yaw_diff * 180.0 / M_PI, imu_diff * 180.0 / M_PI); 
+ }
 
 };
 
